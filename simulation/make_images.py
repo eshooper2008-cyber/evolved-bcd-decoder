@@ -340,6 +340,50 @@ def mutation():
     save("mutation.svg", 860, 450, body, "Three bits flip, the kid is tested, then kept or thrown away")
 
 
+# ---------------------------------------------------------------- whole run, sped up
+def mutation_fast():
+    shots = {}
+    for line in open(os.path.join(HERE, "run_r1.txt")):
+        p = line.split()
+        if p[0] in ("up", "at"):
+            shots[int(p[2])] = (int(p[2]), int(p[3]), [int(v) for v in p[5].split(",")])
+    shots = [shots[k] for k in sorted(shots)]
+    moving = len(shots)
+    shots += [shots[-1]] * 20
+    sec = round(len(shots) * 0.12, 1)
+    body = [text(30, 40, "The whole run, sped up", 24, weight=700),
+            text(30, 66, "Over 5 million kids in a few seconds. Yellow bits are 1. The time between steps keeps growing.", 16, SOFT)]
+    cw, ch, x0, y0 = 33, 17, 74, 92
+    for i in range(20):
+        body.append(text(x0 - 10, y0 + i * ch + 13, f"g{i}", 12, SOFT, "end"))
+    for p in range(260):
+        x, y = x0 + (12 - p % 13) * cw, y0 + (p // 13) * ch
+        on = [g[p // 13] >> p % 13 & 1 for _, _, g in shots]
+        box = f'<rect x="{x}" y="{y}" width="{cw - 3}" height="{ch - 3}" rx="2" fill='
+        body.append(f'{box}"{OFF}"/>')
+        if any(on):
+            body.append(f'{box}"{ON}" opacity="{on[0]}">{flip("opacity", on, sec)}</rect>')
+    looks = [[segments(g, d) for d in range(10)] for _, _, g in shots]
+    for d in range(10):
+        x, y = 556 + d % 5 * 74, 92 + d // 5 * 118
+        body.append(f'<rect x="{x}" y="{y}" width="66" height="110" rx="8" fill="{PANEL}"/>')
+        for k in range(7):
+            c = [(ON if CORRECT[d] >> k & 1 else BAD) if look[d] >> k & 1 else OFF for look in looks]
+            body.append(f'<polygon points="{seg_shape(k, x + 11, y + 15, 44, 9)}" fill="{c[0]}">{flip("fill", c, sec)}</polygon>')
+    widths = [f"{362 * s / 70:.0f}" for _, s, _ in shots]
+    body.append(f'<rect x="556" y="342" width="362" height="12" rx="6" fill="{OFF}"/>'
+                f'<rect x="556" y="342" width="{widths[0]}" height="12" rx="6" fill="{ON}">{flip("width", widths, sec)}</rect>')
+    body.append(frames([text(556, 388, f"kid {k:,}", 22, weight=700) + text(918, 388, f"{s} / 70", 22, TEXT, "end", 700)
+                        for k, s, _ in shots[:moving - 1]] + [""] * 21, sec))
+    last = [int(i >= moving - 1) for i in range(len(shots))]
+    body.append(f'<g opacity="0">{flip("opacity", last, sec)}' + text(556, 388, f"kid {shots[-1][0]:,}", 22, weight=700)
+                + text(918, 388, "70 / 70", 22, ON, "end", 700) + '</g>')
+    body.append(f'<rect x="556" y="410" width="14" height="14" rx="3" fill="{ON}"/>' + text(577, 422, "right", 15, SOFT)
+                + f'<rect x="640" y="410" width="14" height="14" rx="3" fill="{BAD}"/>' + text(661, 422, "on, but should be off", 15, SOFT))
+    save("mutation_fast.svg", 950, 450, body, "The genome changing over the whole run while the digits appear")
+    print("fast movie:", moving, "steps,", sec, "seconds")
+
+
 # ---------------------------------------------------------------- charts
 def axis_x(body, x, top, bottom, marks):
     for v, label in marks:
@@ -433,5 +477,5 @@ def used_chart():
 
 
 os.makedirs(os.path.join(HERE, "..", "images"), exist_ok=True)
-for draw in (circuit, evolution, loop, gate_bits, mask, mutation, progress, fate, starts, used_chart):
+for draw in (circuit, evolution, loop, gate_bits, mask, mutation, mutation_fast, progress, fate, starts, used_chart):
     draw()

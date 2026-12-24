@@ -1,5 +1,6 @@
 // Fast copy of the FPGA design, used to record and check runs on a PC.
 // Usage: evolve.exe <first r> <last r> <max million kids>
+// With only one r, it also saves the genome along the way.
 using System;
 using System.Text;
 using System.Threading.Tasks;
@@ -48,7 +49,7 @@ static class Evolve
         return Ones(live);
     }
 
-    static string Run(ulong r, long max)
+    static string Run(ulong r, long max, bool genomes)
     {
         int[] g = new int[20], s = new int[24], want = new int[7], p = new int[3];
         for (int d = 0; d < 10; d++)
@@ -78,7 +79,7 @@ static class Evolve
             if (score >= best) best = score;
             else for (int k = 0; k < 3; k++) g[p[k] / 13] ^= 1 << (p[k] % 13);
             if (up) log.Append("up " + start + " " + kid + " " + best + " " + Used(g) + " " + string.Join(",", g) + "\n");
-            if (kid >= next) { log.Append("at " + start + " " + kid + " " + best + " " + Used(g) + "\n"); next = next * 1.15 + 1; }
+            if (kid >= next) { log.Append("at " + start + " " + kid + " " + best + " " + Used(g) + (genomes ? " " + string.Join(",", g) : "") + "\n"); next = next * 1.15 + 1; }
             r ^= r << 13; r ^= r >> 7; r ^= r << 17;
         }
         log.Append("end " + start + " " + kid + " " + best + " " + Used(g) + " " + better + " " + same + " " + worse + "\n");
@@ -91,7 +92,7 @@ static class Evolve
         long max = long.Parse(a[2]) * 1000000;
         var o = new ParallelOptions { MaxDegreeOfParallelism = 8 };
         var text = new string[last - first + 1];
-        Parallel.For(first, last + 1, o, i => { text[i - first] = Run((ulong)i, max); });
+        Parallel.For(first, last + 1, o, i => { text[i - first] = Run((ulong)i, max, first == last); });
         foreach (string t in text) Console.Write(t);
     }
 }
