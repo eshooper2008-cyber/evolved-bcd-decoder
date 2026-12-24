@@ -211,8 +211,6 @@ It shares parts in ways a person might not think of. For example, g9 helps make 
 
 **What it cannot do:** inputs 10 to 15 show nonsense shapes, because it was never tested on them. A real CD4511 also blanks those inputs, remembers its last number, and has a lamp test, so counting gates against it is not a fair fight.
 
-The circuit on its own is in [`hardware/bcd_decoder.v`](hardware/bcd_decoder.v).
-
 ## 10. What did not work
 
 - **Two kids at once, tested on 16 patterns.** It needed 22,207 logic cells and the chip has 20,736. One kid and 10 digits uses only 7,607.
@@ -222,15 +220,13 @@ The circuit on its own is in [`hardware/bcd_decoder.v`](hardware/bcd_decoder.v).
 
 ## 11. Run it yourself
 
-### On a Tang Nano 20K
+You need a Tang Nano 20K and the Gowin software.
 
 1. Make a new Gowin project for `GW2AR-LV18QN88C8/I7`.
 2. Add [`hardware/top.v`](hardware/top.v) and [`hardware/pins.cst`](hardware/pins.cst), then build it.
-3. Install the serial library: `python -m pip install pyserial`
-4. Change `COM4` in [`python/read.py`](python/read.py) to your board's port, and run it.
-5. Now program the board. The LED turns on when it is done, and the circuit prints on your PC.
+3. Program the board. The LED turns on when it has found an answer.
 
-Start `read.py` first, because the board only sends the genome once.
+When it is done, the board sends the genome to the PC over USB serial, one time. It is 33 bytes at 9600 baud, lowest byte first. Section 3 explains how to read it.
 
 | Build | |
 |---|---|
@@ -238,26 +234,9 @@ Start `read.py` first, because the board only sends the genome once.
 | Evolution clock | 6.75 MHz |
 | Fastest safe clock | about 9.3 MHz |
 
-### Without a board
-
-This checks the final genome on all 10 digits. It only needs Python:
-
-```
-python python/check.py
-```
-
-### What is in here
-
 | File | What it is |
 |---|---|
 | `hardware/top.v` | The whole evolving design |
 | `hardware/pins.cst` | Which pins it uses |
-| `hardware/bcd_decoder.v` | Just the final 14 gates |
-| `python/read.py` | Gets the genome from the board |
-| `python/check.py` | Tests a genome and prints its gates |
-| `simulation/evolve.cs` | Fast PC copy of the design (C#) |
-| `simulation/run_r1.txt` | Log of the winning run |
-| `simulation/runs_1_to_40.txt` | Log of the 40 starts |
-| `simulation/make_images.py` | Draws every picture on this page |
 
-The movies are not made up. The PC copy starts from the same number as the board, and it ended with exactly the same 20 gates that the board sent back.
+The movies are not made up. They replay the same run on a PC, starting from the same number as the board, and it ended with exactly the same 20 gates that the board sent back.
