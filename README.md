@@ -101,6 +101,10 @@ To make a kid, pick 3 random spots in the genome and flip those bits. This movie
 
 One flipped bit can change a gate's type, or move one of its wires.
 
+Here is the whole run sped up, all 5 million kids. The digits on the right are what the circuit shows at that moment:
+
+![The whole genome evolving quickly](images/mutation_fast.svg)
+
 The random spots come from a 64-bit number called `r`. Every tick it gets scrambled with shifts and XORs (this is called **xorshift**):
 
 ```verilog
