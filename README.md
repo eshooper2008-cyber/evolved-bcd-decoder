@@ -13,7 +13,7 @@ I made an FPGA **evolve** its own circuit. Nobody told it which gates to use. It
 | **Time on the board** | about 0.74 seconds |
 | **Board** | Sipeed Tang Nano 20K |
 
-**Contents:** [The job](#1-the-job) · [The idea](#2-the-idea) · [The genome](#3-the-genome) · [Changing it](#4-changing-the-genome) · [Scoring it](#5-scoring) · [Watch it evolve](#6-watch-it-evolve) · [Why it used fewer gates](#7-why-it-used-only-14-gates) · [Luck](#8-how-much-was-luck) · [The final circuit](#9-the-final-circuit) · [What did not work](#10-what-did-not-work) · [Run it yourself](#11-run-it-yourself)
+**Contents:** [The job](#1-the-job) · [The idea](#2-the-idea) · [The genome](#3-the-genome) · [Changing it](#4-changing-the-genome) · [Scoring it](#5-scoring) · [Watch it evolve](#6-watch-it-evolve) · [Why it used fewer gates](#7-why-it-used-only-14-gates) · [Luck](#8-how-much-was-luck) · [The final circuit](#9-the-final-circuit) · [What did not work](#10-what-did-not-work)
 
 ---
 
@@ -217,26 +217,3 @@ It shares parts in ways a person might not think of. For example, g9 helps make 
 - **Stopping when the score was exactly the target.** The score can jump over a number, so `==` could miss it. `>=` fixed that.
 - **Starting the random number at 0.** It stays 0 forever, so the same bit flips every time.
 - **Adding the letters A to F.** In PC tests, 20 gates got stuck at 106 or 107 out of 112. With 28 gates, 1 of 4 tries solved it.
-
-## 11. Run it yourself
-
-You need a Tang Nano 20K and the Gowin software.
-
-1. Make a new Gowin project for `GW2AR-LV18QN88C8/I7`.
-2. Add [`hardware/top.v`](hardware/top.v) and [`hardware/pins.cst`](hardware/pins.cst), then build it.
-3. Program the board. The LED turns on when it has found an answer.
-
-When it is done, the board sends the genome to the PC over USB serial, one time. It is 33 bytes at 9600 baud, lowest byte first. Section 3 explains how to read it.
-
-| Build | |
-|---|---|
-| Logic used | 7,607 of 20,736 (37%) |
-| Evolution clock | 6.75 MHz |
-| Fastest safe clock | about 9.3 MHz |
-
-| File | What it is |
-|---|---|
-| `hardware/top.v` | The whole evolving design |
-| `hardware/pins.cst` | Which pins it uses |
-
-The movies are not made up. They replay the same run on a PC, starting from the same number as the board, and it ended with exactly the same 20 gates that the board sent back.
